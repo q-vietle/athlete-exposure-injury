@@ -1,0 +1,8 @@
+phone_status,watch_status,N
+"invalid","valid",390
+"valid","valid",389
+"valid","invalid",92
+"invalid","invalid",37
+"missing","valid",4
+"missing","missing",4
+"valid","missing",2

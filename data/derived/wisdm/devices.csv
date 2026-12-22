@@ -1,0 +1,5 @@
+device,sensor,placement,hardware_per_documentation,units,nominal_hz,n_streams_present,data_origin
+"phone","accel","trouser pocket","Google Nexus 5/5X or Samsung Galaxy S5 (unit not identified per subject)","m/s^2",20,910,"real (WISDM 2019)"
+"phone","gyro","trouser pocket","Google Nexus 5/5X or Samsung Galaxy S5 (unit not identified per subject)","rad/s",20,908,"real (WISDM 2019)"
+"watch","accel","dominant wrist","LG G Watch","m/s^2",20,912,"real (WISDM 2019)"
+"watch","gyro","dominant wrist","LG G Watch","rad/s",20,907,"real (WISDM 2019)"

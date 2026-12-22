@@ -1,0 +1,8 @@
+device,accel_rate_hz,n_records,n_subjects,n_valid,median_samples,n_fully_duplicated
+"phone",20,500,33,483,3573,17
+"phone",25,161,9,0,4511,0
+"phone",50,231,21,0,8933,1
+"phone",51,18,1,0,9098,0
+"watch",20,835,47,783,3605,18
+"watch",50,70,4,0,8932,0
+"watch",100,7,7,0,6907,0
