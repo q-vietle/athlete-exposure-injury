@@ -1,5 +1,5 @@
 # Stream-level quality checks and summaries for inertial sensor streams.
-# Thresholds were fixed in docs/analysis_plan.md before any sensor file was read.
+# Thresholds: docs/analysis_plan.md.
 
 PROTOCOL <- list(
   nominal_hz          = 20,     # nominal sampling rate
@@ -15,6 +15,14 @@ PROTOCOL <- list(
   mag_tol             = 0.30,
   outcome_min_n       = 20      # epochs with at least 20 samples enter the MAD summary
 )
+
+# Subjects whose phone and watch files are exchanged in the public release. For these four the "phone" file moves
+# while the wrist moves (typing) and records at the watch rate of 20 Hz, and the "watch" file does the opposite.
+# output/tables/A8_device_swap_check.csv holds the evidence. The correction is applied in R/11_wisdm_tables.R.
+SWAPPED_SUBJECTS <- 1637:1640
+swap_device <- function(subject_id, device) {
+  data.table::fifelse(subject_id %in% SWAPPED_SUBJECTS, ifelse(device == "phone", "watch", "phone"), device)
+}
 
 # Summarise one stream (one sensor on one device in one session).
 # t_ns: timestamps in nanoseconds; x, y, z: sensor axes.
@@ -61,7 +69,7 @@ summarise_stream <- function(t_ns, x, y, z, p = PROTOCOL) {
   complete <- cnt >= p$epoch_min_n & cnt <= p$epoch_max_n
   n_complete <- sum(complete)
   # Descriptive only: completeness judged against the stream's own median sampling rate.
-  # Not part of the pre-specified validity rule; used in a post hoc sensitivity set.
+  # Not part of the planned validity rule; used in a post hoc sensitivity set.
   if (!is.na(median_interval_ms) && median_interval_ms > 0) {
     own_expected <- p$epoch_s * 1000 / median_interval_ms
     lo_frac <- p$epoch_min_n / (p$epoch_s * p$nominal_hz)

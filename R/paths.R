@@ -1,5 +1,5 @@
 # Shared paths and constants. All paths are relative to the project root.
-# Every script is run with the project root as working directory (run_all.R sets it).
+# Run every script with the project root as working directory.
 
 SEED <- 20261220L
 

@@ -1,6 +1,6 @@
 criterion,value,value_unit,met
-"M1 device coefficient in S2 lies outside the S0 95% interval",11.9715778222655,"S0 standard errors",TRUE
-"subject variance changed by more than 25% (S0 to S2)",10.2137799511455,"percent",FALSE
+"M1 device coefficient in S2 lies outside the S0 95% interval",7.19748604823194,"S0 standard errors",TRUE
+"subject variance changed by more than 25% (S0 to S2)",-3.91424029140247,"percent",FALSE
 "session variance changed by more than 25% (S0 to S2)",NA,"percent",NA
-"residual variance changed by more than 25% (S0 to S2)",-32.4846083990393,"percent",TRUE
+"residual variance changed by more than 25% (S0 to S2)",-9.92762062156672,"percent",FALSE
 "device estimate called sensitive (any criterion met)",NA,"",TRUE

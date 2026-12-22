@@ -1,6 +1,6 @@
-# Analysis plan (written before results)
+# Analysis plan
 
-Date written: 2026-12-20.
+Date written: 2026-12-20. The plan and the first results entered the repository in the same commit.
 
 **What had been seen when this plan was fixed.**
 The dataset descriptions of both sources had been read.
@@ -152,7 +152,7 @@ If either Pearson dispersion exceeds 1.5, two further intervals for the pooled r
 - quasi-Poisson: log-scale Wald interval with the standard error inflated by the square root of the weekly dispersion;
 - athlete-cluster bootstrap: athletes resampled with replacement within team, 2,000 replicates, percentile interval, fixed seed.
 
-### Stated in advance about interpretation
+### Interpretation
 
 Numerator and denominator are both voluntary self-reports.
 There is no diagnosis, no time-loss information and no link from an injury to a session.
@@ -180,7 +180,7 @@ Checks:
 
 ---
 
-## Tests fixed in advance
+## Tests
 
 - Exposure rule on a hand-made table: a session with two sensors counts once; adding a second sensor to every session leaves the count unchanged; adding a new session raises it by one.
 - Rate and exact interval on hand-calculated cases: x = 0 (upper limit -log(0.025)), x = 1 (lower limit -log(0.975)), x = 3 with 1,500 AEs (published table limits 0.6187 and 8.7673 for the count).

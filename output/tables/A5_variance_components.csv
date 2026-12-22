@@ -1,13 +1,23 @@
-set,set_label,n_records,n_sessions,n_subjects,n_phone,n_watch,n_complete_pairs,sd_subject,sd_session,sd_residual,icc_subject,m1_singular,m1_messages,m2_singular,m2_messages,var_subject_change_pct,var_session_change_pct,var_residual_change_pct
-"S0","S0 all records with an outcome",1822,914,51,910,912,908,0.177625011715457,0,0.840360314193341,0.0427656845965707,TRUE,"boundary (singular) fit: see help('isSingular')
+labels,set,set_label,n_records,n_sessions,n_subjects,n_phone,n_watch,n_complete_pairs,sd_subject,sd_session,sd_residual,icc_subject,m1_singular,m1_messages,m2_singular,m2_messages,var_subject_change_pct,var_session_change_pct,var_residual_change_pct
+"corrected","S0","S0 all records with an outcome",1822,914,51,908,914,908,0.190235933635705,0,0.727563850290807,0.0639915531494087,TRUE,"boundary (singular) fit: see help('isSingular')
+",FALSE,"",0,NA,0
+"corrected","S1","S1 valid records",1266,877,51,415,851,389,0.168157113603437,0,0.667308714174105,0.0597089195152144,TRUE,"boundary (singular) fit: see help('isSingular')
+",FALSE,"",-21.8650425583315,NA,-15.8776556541056
+"corrected","S2","S2 complete valid pairs",778,389,29,389,389,389,0.186475623657944,0,0.690505163090053,0.0679733401427672,TRUE,"boundary (singular) fit: see help('isSingular')
+",FALSE,"",-3.91424029140247,NA,-9.92762062156672
+"corrected","S3","S3 complete pairs, gyroscopes also valid",778,389,29,389,389,389,0.186475623657944,0,0.690505163090053,0.0679733401427672,TRUE,"boundary (singular) fit: see help('isSingular')
+",FALSE,"",-3.91424029140247,NA,-9.92762062156672
+"corrected","P1","P1 post hoc: own-rate validity, complete pairs",1646,823,51,823,823,823,0.193835456505399,0,0.710771736262114,0.0692232031570728,TRUE,"boundary (singular) fit: see help('isSingular')
+",FALSE,"",3.82007409111889,NA,-4.56271534501455
+"as labeled","S0","S0 all records with an outcome",1822,914,51,910,912,908,0.177625032677906,0,0.84036031247341,0.0427656944264624,TRUE,"boundary (singular) fit: see help('isSingular')
 ",TRUE,"boundary (singular) fit: see help('isSingular')
 ",0,NA,0
-"S1","S1 valid records",1266,877,51,483,783,389,0.461972243877704,0,0.668259409892349,0.323366535456661,TRUE,"boundary (singular) fit: see help('isSingular')
-",FALSE,"",576.43103827122,NA,-36.764770923417
-"S2","S2 complete valid pairs",778,389,29,389,389,389,0.186475623657944,0,0.690505163090053,0.0679733401427672,TRUE,"boundary (singular) fit: see help('isSingular')
-",FALSE,"",10.2137799511455,NA,-32.4846083990393
-"S3","S3 complete pairs, gyroscopes also valid",778,389,29,389,389,389,0.186475623657944,0,0.690505163090053,0.0679733401427672,TRUE,"boundary (singular) fit: see help('isSingular')
-",FALSE,"",10.2137799511455,NA,-32.4846083990393
-"P1","P1 post hoc: own-rate validity, complete pairs",1646,823,51,823,823,823,0.176870465275404,0,0.839649942968538,0.0424872550948329,TRUE,"boundary (singular) fit: see help('isSingular')
+"as labeled","S1","S1 valid records",1266,877,51,483,783,389,0.461972243877704,0,0.668259409892349,0.323366535456661,TRUE,"boundary (singular) fit: see help('isSingular')
+",FALSE,"",576.430878612972,NA,-36.7647706645752
+"as labeled","S2","S2 complete valid pairs",778,389,29,389,389,389,0.186475623657944,0,0.690505163090053,0.0679733401427672,TRUE,"boundary (singular) fit: see help('isSingular')
+",FALSE,"",10.2137539373496,NA,-32.4846081226774
+"as labeled","S3","S3 complete pairs, gyroscopes also valid",778,389,29,389,389,389,0.186475623657944,0,0.690505163090053,0.0679733401427672,TRUE,"boundary (singular) fit: see help('isSingular')
+",FALSE,"",10.2137539373496,NA,-32.4846081226774
+"as labeled","P1","P1 post hoc: own-rate validity, complete pairs",1646,823,51,823,823,823,0.176870465275404,0,0.839649942968538,0.0424872550948329,TRUE,"boundary (singular) fit: see help('isSingular')
 ",TRUE,"boundary (singular) fit: see help('isSingular')
-",-0.847790281259164,NA,-0.168992030732329
+",-0.847813684188859,NA,-0.168991622092485

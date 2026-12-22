@@ -1,4 +1,4 @@
-# Step 11 (Branch A). Build the tidy tables for the sensor branch and apply the validity rule.
+# Step 11 (Branch A). Correct four exchanged device labels, build the tidy tables and apply the validity rule.
 # Input : data/derived/wisdm/stream_summary.csv
 # Output: data/derived/wisdm/{people,sessions,devices,device_records,person_sessions}.csv
 # Source: WISDM 2019 (real data). Nothing here is simulated. Nothing is joined to any other dataset.
@@ -8,6 +8,9 @@ source(file.path("R", "paths.R"))
 source(file.path("R", "fn_sensor.R"))
 
 streams <- fread(file.path(DIR_WISDM, "stream_summary.csv"))
+# stream_summary.csv keeps the label of the source file. Everything from here on uses the corrected label.
+streams[, device_as_labeled := device]
+streams[, device := swap_device(subject_id, device_as_labeled)]
 acts <- wisdm_activities()
 
 acc <- apply_validity(streams[sensor == "accel"], check_gravity = TRUE)
@@ -33,6 +36,7 @@ g2 <- gyr[, .(subject_id, activity_code, device, gyro_n = n, gyro_median_interva
               gyro_coverage = coverage, gyro_valid = valid)]
 rec <- merge(rec, g2, by = c("subject_id", "activity_code", "device"), all.x = TRUE)
 
+rec[, device_as_labeled := swap_device(subject_id, device)]     # exchanging twice gives the original label
 rec[, accel_present := !is.na(accel_n)]
 rec[, gyro_present := !is.na(gyro_n)]
 rec[, record_status := fifelse(!accel_present, "missing", fifelse(accel_valid, "valid", "invalid"))]
@@ -40,7 +44,7 @@ rec[, log_mad := fifelse(!is.na(mad) & mad > 0, log(mad), NA_real_)]
 # Sampling rate class from the stream's own median interval (descriptive).
 rec[, accel_rate_hz := round(1000 / accel_median_interval_ms)]
 # Post hoc alternative (not in the plan): the same C1, C2, C4 with completeness judged against the
-# stream's own sampling rate, and no C3. See README, "Deviations from the plan".
+# stream's own sampling rate, and no C3. See "Deviations from the plan" in the README.
 rec[, accel_valid_own_rate := accel_present &
       accel_n_complete_epochs_own >= PROTOCOL$min_complete_epochs &
       accel_coverage_own >= PROTOCOL$min_coverage & c4_signal]
@@ -48,7 +52,7 @@ rec[, session_id := sprintf("W-%d-%s", subject_id, activity_code)]
 rec[, device_record_id := sprintf("%s-%s", session_id, device)]
 rec <- merge(rec, acts, by = "activity_code")
 setcolorder(rec, c("device_record_id", "session_id", "subject_id", "activity_code", "activity", "activity_group",
-                   "device", "record_status"))
+                   "device", "device_as_labeled", "record_status"))
 setorder(rec, subject_id, activity_code, device)
 
 # Sessions: one row per subject x activity.

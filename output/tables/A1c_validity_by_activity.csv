@@ -1,37 +1,37 @@
 activity,activity_group,device,present,fail_c4,valid
-"jogging","non-hand","phone",49,14,15
-"dribbling","hand general","phone",51,2,25
-"walking","non-hand","phone",51,0,26
-"stairs","non-hand","phone",50,0,29
-"sitting","non-hand","phone",51,0,29
-"standing","non-hand","phone",51,0,28
-"typing","hand general","phone",49,0,29
-"brushing teeth","hand general","phone",51,0,28
-"eating soup","hand eating","phone",51,0,27
-"eating chips","hand eating","phone",50,0,27
-"eating pasta","hand eating","phone",50,0,30
-"drinking","hand eating","phone",51,0,26
-"eating sandwich","hand eating","phone",51,0,28
-"kicking","non-hand","phone",51,0,25
-"catch","hand general","phone",50,0,26
-"writing","hand general","phone",51,0,29
-"clapping","hand general","phone",51,0,28
-"folding clothes","hand general","phone",51,0,28
-"jogging","non-hand","watch",50,28,21
-"dribbling","hand general","watch",51,9,36
-"walking","non-hand","watch",51,4,44
-"catch","hand general","watch",50,2,41
-"clapping","hand general","watch",51,1,46
-"stairs","non-hand","watch",50,0,45
-"sitting","non-hand","watch",51,0,46
-"standing","non-hand","watch",51,0,45
-"typing","hand general","watch",50,0,46
-"brushing teeth","hand general","watch",51,0,47
-"eating soup","hand eating","watch",51,0,47
-"eating chips","hand eating","watch",51,0,46
-"eating pasta","hand eating","watch",50,0,46
-"drinking","hand eating","watch",51,0,44
-"eating sandwich","hand eating","watch",50,0,46
-"kicking","non-hand","watch",51,0,46
-"writing","hand general","watch",51,0,45
-"folding clothes","hand general","watch",51,0,46
+"jogging","non-hand","phone",49,15,13
+"walking","non-hand","phone",51,1,22
+"stairs","non-hand","phone",50,0,25
+"sitting","non-hand","phone",51,0,25
+"standing","non-hand","phone",51,0,24
+"typing","hand general","phone",49,0,25
+"brushing teeth","hand general","phone",51,0,24
+"eating soup","hand eating","phone",51,0,23
+"eating chips","hand eating","phone",50,0,23
+"eating pasta","hand eating","phone",49,0,26
+"drinking","hand eating","phone",51,0,22
+"eating sandwich","hand eating","phone",50,0,24
+"kicking","non-hand","phone",51,0,21
+"catch","hand general","phone",50,0,22
+"dribbling","hand general","phone",51,0,23
+"writing","hand general","phone",51,0,25
+"clapping","hand general","phone",51,0,24
+"folding clothes","hand general","phone",51,0,24
+"jogging","non-hand","watch",50,27,23
+"dribbling","hand general","watch",51,11,38
+"walking","non-hand","watch",51,3,48
+"catch","hand general","watch",50,2,45
+"clapping","hand general","watch",51,1,50
+"stairs","non-hand","watch",50,0,49
+"sitting","non-hand","watch",51,0,50
+"standing","non-hand","watch",51,0,49
+"typing","hand general","watch",50,0,50
+"brushing teeth","hand general","watch",51,0,51
+"eating soup","hand eating","watch",51,0,51
+"eating chips","hand eating","watch",51,0,50
+"eating pasta","hand eating","watch",51,0,50
+"drinking","hand eating","watch",51,0,48
+"eating sandwich","hand eating","watch",51,0,50
+"kicking","non-hand","watch",51,0,50
+"writing","hand general","watch",51,0,49
+"folding clothes","hand general","watch",51,0,50

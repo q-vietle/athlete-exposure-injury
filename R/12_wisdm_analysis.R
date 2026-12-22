@@ -3,6 +3,8 @@
 # Input : data/derived/wisdm/device_records.csv
 # Output: output/tables/A*.csv, output/figures/fig_A*.png
 # Definitions and thresholds: docs/analysis_plan.md. Post hoc items are marked "post hoc".
+# The main results use corrected device labels for subjects 1637 to 1640. Tables A3c, A4, A5 and A7 repeat the
+# analysis with the labels of the source files (labels = "as labeled").
 
 suppressPackageStartupMessages({
   library(data.table)
@@ -77,14 +79,16 @@ dat[, activity_group := factor(activity_group, levels = grp_levels)]
 complete_pairs <- function(d) d[, if (.N == 2L) .SD, by = session_id]
 gyro_ok <- dat[, .(gyro_both = sum(gyro_valid %in% TRUE) == 2L), by = session_id]
 
-sets <- list(
-  S0 = dat,
-  S1 = dat[record_status == "valid"],
-  S2 = complete_pairs(dat[record_status == "valid"])
-)
-sets$S3 <- sets$S2[session_id %in% gyro_ok[gyro_both == TRUE, session_id]]
-# Post hoc: validity judged against each stream's own sampling rate (no C3), complete pairs.
-sets$P1 <- complete_pairs(dat[accel_valid_own_rate == TRUE])
+make_sets <- function(d) {
+  s <- list(S0 = d, S1 = d[record_status == "valid"], S2 = complete_pairs(d[record_status == "valid"]))
+  s$S3 <- s$S2[session_id %in% gyro_ok[gyro_both == TRUE, session_id]]
+  # Post hoc: validity judged against each stream's own sampling rate (no C3), complete pairs.
+  s$P1 <- complete_pairs(d[accel_valid_own_rate == TRUE])
+  s
+}
+label_sets <- list(corrected = make_sets(dat),
+                   `as labeled` = make_sets(copy(dat)[, device := factor(device_as_labeled, levels = c("phone", "watch"))]))
+sets <- label_sets$corrected
 set_labels <- c(
   S0 = "S0 all records with an outcome",
   S1 = "S1 valid records",
@@ -115,6 +119,29 @@ a3p[, set := "P1 (post hoc)"]
 write_csv(rbind(a3, a3p), file.path(DIR_TAB, "A3_device_difference_paired.csv"))
 a3b <- loa(w2, by = c("activity_group", "activity"))[order(activity_group, -gm_ratio)]
 write_csv(a3b, file.path(DIR_TAB, "A3b_device_difference_by_activity.csv"))
+
+# Ratio per person, then the mean over people with a t interval (post hoc). The mixed model below has no person-specific
+# device effect, so its interval is narrower.
+person_ratio <- function(d) {
+  p <- paired_diff(complete_pairs(d))[, .(d = mean(d)), by = subject_id]
+  h <- qt(0.975, nrow(p) - 1) * sd(p$d) / sqrt(nrow(p))
+  p[, .(n_people = .N, ratio = exp(mean(d)), ratio_lo = exp(mean(d) - h), ratio_hi = exp(mean(d) + h),
+        smallest = exp(min(d)), largest = exp(max(d)))]
+}
+a3c <- rbindlist(lapply(names(label_sets), function(l) rbindlist(lapply(c("S0", "S2", "P1"), function(s)
+  cbind(data.table(labels = l, set = s, set_label = set_labels[[s]]), person_ratio(label_sets[[l]][[s]]))))))
+write_csv(a3c, file.path(DIR_TAB, "A3c_person_level_ratio.csv"))
+
+# A8 (post hoc). Evidence for the exchanged files: typing moves the wrist and leaves the pocket still, and every other
+# watch records at 20 Hz. Labels are those of the source files.
+a8 <- dat[, .(typing_mad = mad[activity == "typing"][1L], walking_mad = mad[activity == "walking"][1L],
+              accel_rate_hz = as.numeric(median(accel_rate_hz))), by = .(subject_id, device_as_labeled)]
+gyro_rate <- rec[!is.na(gyro_median_interval_ms), .(gyro_rate_hz = round(1000 / median(gyro_median_interval_ms))), by = .(subject_id, device_as_labeled)]
+a8 <- merge(a8, gyro_rate, by = c("subject_id", "device_as_labeled"), all.x = TRUE)
+a8 <- dcast(a8, subject_id ~ device_as_labeled, value.var = c("typing_mad", "walking_mad", "accel_rate_hz", "gyro_rate_hz"))
+a8 <- merge(a8, paired_diff(label_sets$`as labeled`$S0)[!is.na(d), .(ratio_as_labeled = exp(mean(d))), by = subject_id], by = "subject_id")
+a8[, swapped := subject_id %in% SWAPPED_SUBJECTS]
+write_csv(a8, file.path(DIR_TAB, "A8_device_swap_check.csv"))
 
 # ---------------------------------------------------------------------------
 # A4/A5. Mixed models on each inclusion set
@@ -148,9 +175,10 @@ varcomp <- function(fit) {
 }
 
 fixed_rows <- list(); vc_rows <- list()
-for (s in names(sets)) {
-  d <- droplevels(sets[[s]])
-  n_info <- data.table(set = s, set_label = set_labels[[s]], n_records = nrow(d),
+for (l in names(label_sets)) for (s in names(sets)) {
+  key <- paste(l, s)
+  d <- droplevels(copy(label_sets[[l]][[s]]))
+  n_info <- data.table(labels = l, set = s, set_label = set_labels[[s]], n_records = nrow(d),
                        n_sessions = uniqueN(d$session_id), n_subjects = uniqueN(d$subject_id),
                        n_phone = sum(d$device == "phone"), n_watch = sum(d$device == "watch"),
                        n_complete_pairs = sum(d[, .N, by = session_id]$N == 2L))
@@ -160,37 +188,34 @@ for (s in names(sets)) {
   t1 <- tidy_fixed(m1$fit, "^devicewatch$"); t1[, `:=`(model = "M1", effect = "all activities")]
   t2 <- tidy_fixed(m2$fit, "devicewatch$");  t2[, `:=`(model = "M2", effect = sub("^activity_group(.*):devicewatch$", "\\1", term))]
   stopifnot(nrow(t2) == 3L, setequal(t2$effect, grp_levels))
-  fixed_rows[[s]] <- cbind(n_info, rbind(t1, t2))
+  fixed_rows[[key]] <- cbind(n_info, rbind(t1, t2))
   vc <- varcomp(m1$fit)
   vc[, icc_subject := sd_subject^2 / (sd_subject^2 + sd_session^2 + sd_residual^2)]
-  vc_rows[[s]] <- cbind(n_info, vc, m1_singular = isSingular(m1$fit),
+  vc_rows[[key]] <- cbind(n_info, vc, m1_singular = isSingular(m1$fit),
                         m1_messages = paste(m1$msgs, collapse = " | "),
                         m2_singular = isSingular(m2$fit),
                         m2_messages = paste(m2$msgs, collapse = " | "))
 }
 a4 <- rbindlist(fixed_rows); a5 <- rbindlist(vc_rows)
 
-# Movement relative to S0, in units of the S0 standard error, and the pre-specified sensitivity call.
-ref <- a4[set == "S0", .(model, effect, est0 = estimate, se0 = se, lo0 = lo, hi0 = hi)]
-a4 <- merge(a4, ref, by = c("model", "effect"), sort = FALSE)
+# Movement relative to S0 with the same labels, in units of the S0 standard error, and the planned sensitivity call.
+ref <- a4[set == "S0", .(labels, model, effect, est0 = estimate, se0 = se, lo0 = lo, hi0 = hi)]
+a4 <- merge(a4, ref, by = c("labels", "model", "effect"), sort = FALSE)
 a4[, `:=`(delta_vs_S0 = estimate - est0, delta_in_S0_se = (estimate - est0) / se0,
           ratio_change_pct = 100 * (exp(estimate - est0) - 1),
           outside_S0_interval = estimate < lo0 | estimate > hi0)]
 a4[, c("est0", "se0", "lo0", "hi0") := NULL]
-setcolorder(a4, c("set", "set_label", "model", "effect"))
-setorder(a4, model, effect, set)
+setcolorder(a4, c("labels", "set", "set_label", "model", "effect"))
+setorder(a4, -labels, model, effect, set)
 write_csv(a4, file.path(DIR_TAB, "A4_mixed_model_device_effect.csv"))
 
-vc0 <- a5[set == "S0"]
-a5[, `:=`(sd_subject_change_pct  = 100 * (sd_subject^2  / vc0$sd_subject^2  - 1),
-          sd_session_change_pct  = 100 * (sd_session^2  / vc0$sd_session^2  - 1),
-          sd_residual_change_pct = 100 * (sd_residual^2 / vc0$sd_residual^2 - 1))]
-setnames(a5, c("sd_subject_change_pct", "sd_session_change_pct", "sd_residual_change_pct"),
-         c("var_subject_change_pct", "var_session_change_pct", "var_residual_change_pct"))
+a5[, `:=`(var_subject_change_pct  = 100 * (sd_subject^2  / sd_subject[set == "S0"]^2  - 1),
+          var_session_change_pct  = 100 * (sd_session^2  / sd_session[set == "S0"]^2  - 1),
+          var_residual_change_pct = 100 * (sd_residual^2 / sd_residual[set == "S0"]^2 - 1)), by = labels]
 write_csv(a5, file.path(DIR_TAB, "A5_variance_components.csv"))
 
-# Pre-specified call: S2 estimate outside the S0 interval, or a variance component changed by > 25%.
-s2_m1 <- a4[set == "S2" & model == "M1"]; s2_vc <- a5[set == "S2"]
+# Planned call: S2 estimate outside the S0 interval, or a variance component changed by > 25%.
+s2_m1 <- a4[labels == "corrected" & set == "S2" & model == "M1"]; s2_vc <- a5[labels == "corrected" & set == "S2"]
 call <- data.table(
   criterion = c("M1 device coefficient in S2 lies outside the S0 95% interval",
                 "subject variance changed by more than 25% (S0 to S2)",
@@ -209,15 +234,18 @@ write_csv(call, file.path(DIR_TAB, "A4b_sensitivity_call.csv"))
 # ---------------------------------------------------------------------------
 # A7 (post hoc). Does the device ratio depend on the rate the phone actually sampled at?
 # ---------------------------------------------------------------------------
-ph_rate <- dat[device == "phone", .(session_id, phone_rate_hz = accel_rate_hz)]
-p1 <- merge(sets$P1, ph_rate, by = "session_id")
-a7 <- rbindlist(lapply(sort(unique(p1$phone_rate_hz)), function(hz) {
+a7 <- rbindlist(lapply(names(label_sets), function(l) {
+ p1 <- label_sets[[l]]$P1
+ ph_rate <- label_sets[[l]]$S0[device == "phone", .(session_id, phone_rate_hz = accel_rate_hz)]
+ p1 <- merge(p1, ph_rate, by = "session_id")
+ rbindlist(lapply(sort(unique(p1$phone_rate_hz)), function(hz) {
   d <- droplevels(p1[phone_rate_hz == hz])
   if (uniqueN(d$subject_id) < 5L) return(NULL)
   m <- fit_quiet(f_m1, d)
-  cbind(data.table(phone_rate_hz = hz, n_sessions = uniqueN(d$session_id), n_subjects = uniqueN(d$subject_id)),
+  cbind(data.table(labels = l, phone_rate_hz = hz, n_sessions = uniqueN(d$session_id), n_subjects = uniqueN(d$subject_id)),
         tidy_fixed(m$fit, "^devicewatch$")[, .(estimate, se, lo, hi, ratio, ratio_lo, ratio_hi)],
         singular = isSingular(m$fit))
+ }))
 }))
 write_csv(a7, file.path(DIR_TAB, "A7_posthoc_device_effect_by_phone_rate.csv"))
 
@@ -261,13 +289,13 @@ write_csv(a6, file.path(DIR_TAB, "A6_stress_test.csv"))
 # Figures
 # ---------------------------------------------------------------------------
 # Figure A (README): device ratio watch / phone by inclusion set.
-fa <- a4[set %in% c("S0", "S1", "S2", "S3", "P1")]
+fa <- a4[labels == "corrected"]
 fa[, panel := fifelse(model == "M1", "all activities (M1)", paste0(effect, " (M2)"))]
 fa[, panel := factor(panel, levels = c("all activities (M1)", paste0(grp_levels, " (M2)")))]
 short <- c(S0 = "S0 all records", S1 = "S1 valid records", S2 = "S2 complete valid pairs",
            S3 = "S3 pairs, gyros valid", P1 = "P1 post hoc, own-rate validity")
 fa[, set_short := factor(short[set], levels = rev(short))]
-fa[, kind := fifelse(set == "P1", "post hoc", "pre-specified")]
+fa[, kind := fifelse(set == "P1", "post hoc", "planned")]
 fa[, lab := sprintf("%.2f", ratio)]
 pA <- ggplot(fa, aes(x = ratio, y = set_short, colour = kind)) +
   geom_vline(xintercept = 1, colour = INK$axis, linewidth = 0.4) +
@@ -276,12 +304,12 @@ pA <- ggplot(fa, aes(x = ratio, y = set_short, colour = kind)) +
   geom_text(aes(label = lab), colour = INK$text, size = 3.1, vjust = -1.0) +
   facet_wrap(~panel, nrow = 1, scales = "free_x") +
   scale_x_continuous(expand = expansion(mult = 0.18)) +
-  scale_colour_manual(values = c("pre-specified" = PAL$blue, "post hoc" = INK$muted), name = NULL) +
+  scale_colour_manual(values = c("planned" = PAL$blue, "post hoc" = INK$muted), name = NULL) +
   labs(
-    title = "Branch A. Watch / phone ratio of movement intensity, by which records are kept",
+    title = "Watch / phone ratio of movement intensity, by which records are kept",
     subtitle = "Geometric mean ratio of accelerometer MAD (watch on wrist / phone in pocket) with 95% Wald interval, linear mixed model",
     x = "Ratio watch / phone (1 = no device difference)", y = NULL,
-    caption = "Real data: WISDM 2019, 51 subjects, 18 activities. Rows differ only in which device records enter the model."
+    caption = "Real data: WISDM 2019, 51 subjects, 18 activities. Device labels of subjects 1637 to 1640 corrected."
   ) +
   theme_report() + theme(legend.position = "top", legend.justification = "left")
 save_png(pA, file.path(DIR_FIG, "fig_A_device_effect_sensitivity.png"), width = 11, height = 4.3)
@@ -301,13 +329,13 @@ pA2 <- ggplot(fb, aes(x = rate, y = N, fill = record_status)) +
   facet_wrap(~device, nrow = 1, labeller = as_labeller(c(phone = "Phone accelerometer", watch = "Watch accelerometer"))) +
   scale_fill_manual(values = c(valid = PAL$blue, invalid = PAL$orange, missing = INK$soft), name = "Device record") +
   labs(
-    title = "Branch A. Device records by delivered sampling rate and validity",
+    title = "Device records by delivered sampling rate and validity",
     subtitle = "Nominal protocol rate is 20 Hz. Rate = 1000 / median interval between samples, rounded.",
     x = "Delivered sampling rate", y = "Device records (of 918 planned per device)",
-    caption = "Real data: WISDM 2019. Validity rule fixed before the sensor files were read (docs/analysis_plan.md)."
+    caption = "Real data: WISDM 2019. Validity rule: docs/analysis_plan.md. Device labels of subjects 1637 to 1640 corrected."
   ) +
   theme_report() + theme(legend.position = "top", legend.justification = "left")
 save_png(pA2, file.path(DIR_FIG, "fig_A2_validity_by_rate.png"), width = 9, height = 4.3)
 
-say("[wisdm] M1 device ratio: %s", paste(sprintf("%s %.3f", a4[model == "M1", set], a4[model == "M1", ratio]), collapse = "; "))
+say("[wisdm] M1 device ratio: %s", paste(sprintf("%s %s %.3f", a4[model == "M1", labels], a4[model == "M1", set], a4[model == "M1", ratio]), collapse = "; "))
 say("[wisdm] analysis tables and figures written")

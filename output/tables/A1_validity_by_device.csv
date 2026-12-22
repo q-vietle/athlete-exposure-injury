@@ -1,4 +1,4 @@
 device,planned,missing,present,pass_c1_duration,pass_c2_coverage,pass_c3_rate,pass_c4_signal,valid,invalid,invalid_only_c3_family,valid_own_rate_posthoc,pct_valid_of_planned
-"phone",918,8,910,498,495,500,894,483,427,397,880,52.6
-"watch",918,6,912,827,821,835,868,783,129,66,849,85.3
+"phone",918,10,908,426,423,428,892,415,493,463,878,45.2
+"watch",918,4,914,899,893,907,870,851,63,0,851,92.7
 "both",1836,14,1822,1325,1316,1335,1762,1266,556,463,1729,69
