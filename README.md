@@ -32,13 +32,6 @@ The rate is 5.4 per 1,000 sessions in 2020 (athlete bootstrap 2.2 to 9.6) and 1.
 
 The injuries are self-reported, without a diagnosis, and 41 of 47 come from one team.
 
-## Deviations from the plan
-
-The [plan](docs/analysis_plan.md) was committed together with the first results, so the commit history cannot show that it came first. The analysis differs from it as follows:
-
-- The 14-day run-in and the rates by calendar year were added after seeing the injury reports.
-- Of the three planned simulation checks, only interval coverage is included. The counting rule is tested on small hand-made tables in `R/40_checks.R`.
-
 ## Reproduce
 
 R 4.5 with data.table, jsonlite, MASS, ggplot2 and digest. Step 00 downloads less than 1 MB and checks the file hashes. Step 50 rebuilds the figures on this page and [`output/readme_numbers.csv`](output/readme_numbers.csv) from tracked files alone.
@@ -49,6 +42,4 @@ for step in 00_fetch_data 20_surveillance 30_method 40_checks 50_readme; do
 done
 ```
 
-[Weekly injuries](output/tables/B_weekly.csv) · [Data sources](data/SOURCES.md)
-
-A comparison of phone and watch accelerometers that used to be here is now in [phone-watch-accelerometer](https://github.com/q-vietle/phone-watch-accelerometer).
+[Weekly injuries](output/tables/B_weekly.csv) · [Analysis plan and deviations](docs/analysis_plan.md) · [Data sources](data/SOURCES.md)

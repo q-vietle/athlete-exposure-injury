@@ -1,8 +1,6 @@
 # Analysis plan
 
-This plan was written for two analyses in one repository. On 2026-12-26 they were separated, and this file keeps the part on injuries. The rest is in [phone-watch-accelerometer](https://github.com/q-vietle/phone-watch-accelerometer/blob/main/docs/analysis_plan.md). The rules and thresholds are unchanged.
-
-Date written: 2026-12-20. The plan and the first results entered the original repository in the same commit.
+Date written: 2026-12-20. The plan was committed together with the first results, so the commit history cannot show that it came first.
 
 **What had been seen when this plan was fixed.**
 The dataset description had been read.
@@ -12,7 +10,7 @@ number of injury report rows per team and year, the list of injury report string
 This was needed to define the unit of analysis.
 No exposure total by week or injury rate had been computed.
 
-Anything changed after this point is listed in the section "Deviations from the plan" in the README.
+Anything changed after this point is listed in the section "Deviations from the plan" at the end.
 
 ---
 
@@ -100,3 +98,12 @@ Checks:
 - Rate and exact interval on hand-calculated cases: x = 0 (upper limit -log(0.025)), x = 1 (lower limit -log(0.975)), x = 3 with 1,500 AEs (published table limits 0.6187 and 8.7673 for the count).
 - Injury onset rule on hand-made reports at the 14-day boundary.
 - ISO week assignment across a year boundary.
+
+---
+
+## Deviations from the plan
+
+The analysis differs from the plan as follows:
+
+- The 14-day run-in and the rates by calendar year were added after seeing the injury reports.
+- Of the three planned simulation checks, only interval coverage is included. The counting rule is tested on small hand-made tables in `R/40_checks.R`.
