@@ -37,16 +37,6 @@ for (nm in names(RAW_FILES)) {
     file = basename(RAW_FILES[[nm]]$dest), bytes = file.size(RAW_FILES[[nm]]$dest), sha256 = h))
 }
 
-# Unpack the outer WISDM archive (a PDF description and an inner archive).
-if (!file.exists(WISDM_INNER_ZIP)) {
-  say("[fetch] unpacking outer WISDM archive")
-  utils::unzip(RAW_FILES$wisdm_outer$dest, exdir = dirname(WISDM_INNER_ZIP))
-}
-h_inner <- sha256_file(WISDM_INNER_ZIP)
-if (!identical(h_inner, WISDM_INNER_SHA256)) stop("SHA-256 mismatch for the inner WISDM archive")
-checks <- rbind(checks, data.table::data.table(
-  file = "unpacked/wisdm-dataset.zip (inner archive)", bytes = file.size(WISDM_INNER_ZIP), sha256 = h_inner))
-
 # Unpack the SoccerMon subjective archive.
 sm_dir <- file.path(DIR_RAW_SM, "unpacked")
 if (!file.exists(file.path(sm_dir, "subjective", "training-load", "session.json"))) {

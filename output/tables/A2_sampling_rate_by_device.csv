@@ -1,7 +1,0 @@
-device,accel_rate_hz,n_records,n_subjects,n_valid,median_samples,n_fully_duplicated
-"phone",20,428,29,415,3573,17
-"phone",25,161,9,0,4511,0
-"phone",50,301,25,0,8933,1
-"phone",51,18,1,0,9098,0
-"watch",20,907,51,851,3605,18
-"watch",100,7,7,0,6907,0

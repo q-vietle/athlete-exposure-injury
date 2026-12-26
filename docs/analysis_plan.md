@@ -1,108 +1,22 @@
 # Analysis plan
 
-Date written: 2026-12-20. The plan and the first results entered the repository in the same commit.
+This plan was written for two analyses in one repository. On 2026-12-26 they were separated, and this file keeps the part on injuries. The rest is in [phone-watch-accelerometer](https://github.com/q-vietle/phone-watch-accelerometer/blob/main/docs/analysis_plan.md). The rules and thresholds are unchanged.
+
+Date written: 2026-12-20. The plan and the first results entered the original repository in the same commit.
 
 **What had been seen when this plan was fixed.**
-The dataset descriptions of both sources had been read.
+The dataset description had been read.
 For SoccerMon, the file layout and basic field distributions of the subjective files had been inspected
 (row counts, number of players, records per player-day, number of exactly repeated records,
 number of injury report rows per team and year, the list of injury report strings).
 This was needed to define the unit of analysis.
-No WISDM sensor file had been opened.
-No validity proportion, device difference, model estimate, exposure total by week, or injury rate had been computed.
+No exposure total by week or injury rate had been computed.
 
 Anything changed after this point is listed in the section "Deviations from the plan" in the README.
 
-The two branches use different datasets. They are never joined. A third, simulated dataset is used only as a method check for Branch B.
-
 ---
 
-## Branch A. Sensor sessions (WISDM 2019, real data)
-
-### Units
-
-| Term | Definition |
-|---|---|
-| Subject | One of the 51 participants (source IDs 1600 to 1650). |
-| Session | One subject performing one activity code. The protocol plans 51 x 18 = 918 sessions of 3 minutes. |
-| Device | Smartphone (in pocket) or smartwatch (dominant wrist). |
-| Stream | One sensor (accelerometer or gyroscope) on one device in one session. Up to 4 streams per session. |
-| Device record | One device in one session. Its validity is judged on its accelerometer stream. |
-
-Protocol values used for the thresholds: 180 s per session, nominal 20 Hz (50 ms between samples), so 3,600 samples and 36 five-second epochs per stream.
-
-### Stream processing
-
-1. Timestamps are treated as nanoseconds, as in the documented example. Rows are sorted by timestamp within a stream.
-2. Rows that repeat an earlier row exactly (same timestamp and same x, y, z) are counted and removed.
-3. Epochs are 5 s long and start at the first timestamp of the stream.
-4. An epoch is **complete** if it holds 80 to 120 samples (80% to 120% of the nominal 100).
-
-### Valid device record (all criteria must hold for the accelerometer stream)
-
-| Code | Criterion | Threshold |
-|---|---|---|
-| C1 | Minimum duration | At least 30 complete epochs (150 s of usable data, 5/6 of the protocol). |
-| C2 | Coverage | Complete epochs / epochs spanned from first to last sample >= 0.90. |
-| C3 | Sampling rate | Median interval between consecutive samples within 50 ms +/- 10% (45 to 55 ms). |
-| C4 | Signal plausibility | Median vector magnitude within 9.81 m/s^2 +/- 30% (6.87 to 12.75), and the magnitude is not constant (SD > 0). |
-
-C4 stands in for a wear check. A supervised 3-minute task has no non-wear periods to detect, so the check asks only whether the stream looks like a working accelerometer under gravity.
-
-A device record with no rows at all is **missing**.
-Gyroscope streams get the same C1 to C3 checks. They are reported but are not required for the primary outcome.
-
-### Outcome
-
-Mean amplitude deviation (MAD) of the accelerometer vector magnitude r = sqrt(x^2 + y^2 + z^2).
-In each 5-s epoch that holds at least 20 samples, MAD = mean(|r - mean(r)|).
-The stream summary is the mean of the epoch MADs, in m/s^2.
-The outcome is computed the same way for valid and invalid records, so the sensitivity analysis changes only which records are included.
-Models use the natural log of MAD.
-
-### Device difference
-
-For sessions in which both device records are valid: d = log(MAD watch) - log(MAD phone).
-Report the geometric mean ratio exp(mean d) and the 95% limits of agreement exp(mean d +/- 1.96 SD d), overall and by activity group.
-Activity groups follow the dataset description: non-hand-oriented (walking, jogging, stairs, standing, kicking), hand-oriented general (dribbling, catch, typing, writing, clapping, brushing teeth, folding clothes), hand-oriented eating (pasta, soup, sandwich, chips, drinking).
-Sitting is not assigned in the description. It is placed in the non-hand-oriented group.
-
-### Mixed models (lme4, REML)
-
-- M1: `log(MAD) ~ device + activity + (1 | subject) + (1 | subject:activity)`.
-  The device coefficient is the mean log ratio watch / phone averaged over the 18 activities.
-- M2: `log(MAD) ~ activity + activity_group:device + (1 | subject) + (1 | subject:activity)`.
-  It gives one device effect per activity group.
-
-The session random intercept is identified because a session has two device records.
-95% intervals are Wald intervals from the model standard errors.
-
-### Sensitivity to dropping records
-
-| Set | Records included |
-|---|---|
-| S0 | Every device record that has an outcome. No validity filter. |
-| S1 | Valid device records only. A session may keep one device. |
-| S2 | Sessions in which both device records are valid (complete pairs). |
-| S3 | As S2, and both gyroscope streams also pass C1 to C3. |
-
-For each set: number of records, sessions and subjects; the M1 device coefficient with its interval; the M2 group effects; the three variance components.
-The device estimate is called **sensitive** if the S2 estimate falls outside the S0 95% interval, or if a variance component changes by more than 25% from S0 to S2.
-
-### Designed-missingness stress test (secondary)
-
-Start from S2. Delete 20% of watch records on average under three mechanisms, 200 replicates each, fixed seed:
-
-- MCAR: every watch record has the same deletion probability.
-- MAR: deletion probability depends on the phone value of the same session (lower phone MAD, more deletion; logit slope -1.5 per SD of log MAD).
-- MNAR: deletion probability depends on the watch value itself (same slope).
-
-Refit M1 on (i) all remaining records and (ii) complete pairs only.
-Report the mean change in the device coefficient relative to the S2 fit, with its Monte Carlo standard error.
-
----
-
-## Branch B. Injury surveillance (SoccerMon subjective reports, real data)
+## Injury surveillance (SoccerMon subjective reports, real data)
 
 ### Units
 
@@ -161,7 +75,7 @@ The result is a reported-onset rate per reported exposure. It is not an estimate
 
 ---
 
-## Method check for Branch B (simulated data, fixed seed)
+## Method check (simulated data, fixed seed)
 
 Purpose: a dataset with a known answer, with device records, to check the counting rule and the intervals.
 It has its own IDs (prefix `SIM-`), its own provenance file, and no key in common with either real dataset.
@@ -184,7 +98,5 @@ Checks:
 
 - Exposure rule on a hand-made table: a session with two sensors counts once; adding a second sensor to every session leaves the count unchanged; adding a new session raises it by one.
 - Rate and exact interval on hand-calculated cases: x = 0 (upper limit -log(0.025)), x = 1 (lower limit -log(0.975)), x = 3 with 1,500 AEs (published table limits 0.6187 and 8.7673 for the count).
-- Session validity on hand-made streams: a clean 180 s stream passes; streams that are too short, have dropped samples, have a long gap, run at the wrong rate, or are flat fail on the intended criterion; boundary cases at the thresholds.
 - Injury onset rule on hand-made reports at the 14-day boundary.
 - ISO week assignment across a year boundary.
-- Separation: ID sets of the three datasets are disjoint and no derived table mixes sources.
