@@ -1,7 +1,9 @@
-scenario,method,seasons,coverage,mcse
-P,Poisson,2000,0.952,0.00477995815881269
-P,quasi,2000,0.9375,0.00541265877365274
-P,athlete bootstrap,2000,0.929,0.00574277807337181
-O,Poisson,2000,0.7595,0.00955666652133473
-O,quasi,2000,0.7405,0.00980203422764887
-O,athlete bootstrap,2000,0.913,0.0063020234845643
+risk,method,seasons,coverage,mcse
+equal,Exact Poisson,2000,0.952,0.00477995815881269
+equal,"Quasi-Poisson, weeks",2000,0.9375,0.00541265877365274
+equal,"Quasi-Poisson, athletes",2000,0.9405,0.00528960064655169
+equal,"Bootstrap, athletes",2000,0.929,0.00574277807337181
+differs between athletes,Exact Poisson,2000,0.7595,0.00955666652133473
+differs between athletes,"Quasi-Poisson, weeks",2000,0.7405,0.00980203422764887
+differs between athletes,"Quasi-Poisson, athletes",2000,0.9345,0.00553216729681958
+differs between athletes,"Bootstrap, athletes",2000,0.913,0.0063020234845643

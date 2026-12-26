@@ -1,6 +1,7 @@
-# Source boundaries
+# Data source
 
-- [SoccerMon, Zenodo record 10033832](https://zenodo.org/records/10033832) supplies the subjective archive. Only the training session and injury report files enter surveillance. Keep the raw archive and individual records local.
-- R/30_method.R checks how often the intervals contain a known rate. It generates seasons in memory with seed 20261220, writes only the coverage table and uses no athlete records.
+[SoccerMon, Zenodo record 10033832](https://zenodo.org/records/10033832), file `subjective.zip`. Only the training session and injury report files are used. The raw file and the records of individual athletes stay on the local computer and are not in this repository.
 
-See R/paths.R for the exact download URL and the expected SHA-256 fingerprint and output/logs/raw_file_checksums.csv for the verified local copy.
+The download URL and the expected SHA-256 hash are in [`R/paths.R`](../R/paths.R), and the hash of the file that was used is in [`output/logs/raw_file_checksums.csv`](../output/logs/raw_file_checksums.csv).
+
+The coverage simulation in [`R/30_coverage.R`](../R/30_coverage.R) uses no athlete records.
